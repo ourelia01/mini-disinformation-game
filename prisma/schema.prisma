@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionPhase {
+  intro
+  stage1
+  stage2
+  voting
+  results
+}
+
+enum ArticleVariantKey {
+  A
+  B
+}
+
+enum VotingQuestionType {
+  multiple_choice
+  agree_disagree
+  free_response
+}
+
+model sessions {
+  id             String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name           String
+  join_code      String                @unique
+  status         String                @default("draft")
+  phase          SessionPhase          @default(intro)
+  info_message   String?
+  context_blurb  String?
+  phase_opened_at DateTime?            @db.Timestamptz(6)
+  last_updated_at DateTime             @default(now()) @db.Timestamptz(6)
+  created_at     DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
+  participants   participants[]
+  assignments    article_assignments[]
+  comments       comments[]
+  voting_questions voting_questions[]
+  voting_votes   voting_votes[]
+  phase_history  session_phase_events[]
+}
+
+model session_phase_events {
+  id         String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id String       @db.Uuid
+  phase      SessionPhase
+  opened_at  DateTime     @default(now()) @db.Timestamptz(6)
+  closed_at  DateTime?    @db.Timestamptz(6)
+  session    sessions     @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([session_id, opened_at])
+}
+
+model participants {
+  id               String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id       String                @db.Uuid
+  full_name        String
+  anonymized_label String
+  created_at       DateTime              @default(now()) @db.Timestamptz(6)
+  last_seen_at     DateTime?             @db.Timestamptz(6)
+  session          sessions             @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assignments      article_assignments[]
+  comments         comments[]
+  voting_votes    voting_votes[]
+
+  @@unique([session_id, full_name])
+  @@unique([session_id, anonymized_label])
+}
+
+model articles {
+  id          String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug        String             @unique
+  title       String
+  topic_tag   String
+  stage_num   Int
+  task        String?            @map("summary")
+  body_md     String?
+  hero_image  String?
+  created_at  DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  variants    article_variants[]
+  assignments article_assignments[]
+  comments    comments[]
+}
+
+model article_variants {
+  id          String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  article_id  String             @db.Uuid
+  variant     ArticleVariantKey
+  title       String
+  description String?            @map("dek")
+  body_md     String
+  hero_url    String?
+  created_at  DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  article     articles           @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assignments article_assignments[]
+  comments    comments[]
+
+  @@unique([article_id, variant])
+}
+
+model article_assignments {
+  id             String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id     String          @db.Uuid
+  participant_id String          @db.Uuid
+  article_id     String          @db.Uuid
+  variant_id     String          @db.Uuid
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  session        sessions        @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  participant    participants    @relation(fields: [participant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  article        articles        @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  variant        article_variants @relation(fields: [variant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([participant_id, article_id])
+  @@index([session_id, article_id])
+}
+
+model comments {
+  id                String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id        String        @db.Uuid
+  article_id        String        @db.Uuid
+  participant_id    String        @db.Uuid
+  variant_id        String?       @db.Uuid
+  parent_comment_id String?       @db.Uuid
+  stage_num         Int
+  body_md           String
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  deleted_at        DateTime?     @db.Timestamptz(6)
+  session           sessions      @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  article           articles      @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  participant       participants  @relation(fields: [participant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  variant           article_variants? @relation(fields: [variant_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  parent            comments?     @relation("CommentHierarchy", fields: [parent_comment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  replies           comments[]    @relation("CommentHierarchy")
+
+  @@index([session_id, article_id, created_at])
+  @@index([variant_id])
+}
+
+model voting_questions {
+  id            String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id    String             @db.Uuid
+  prompt        String
+  question_type VotingQuestionType
+  options       Json               @default("[]")
+  required      Boolean            @default(true)
+  display_order Int                @default(0)
+  created_at    DateTime           @default(now()) @db.Timestamptz(6)
+  session       sessions           @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  votes         voting_votes[]
+
+  @@index([session_id, display_order])
+}
+
+model voting_votes {
+  id             String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  session_id     String           @db.Uuid
+  question_id    String           @db.Uuid
+  participant_id String           @db.Uuid
+  response       Json
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+  session        sessions         @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  question       voting_questions @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  participant    participants     @relation(fields: [participant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([session_id, participant_id, question_id])
+  @@index([session_id])
+  @@index([question_id])
+}

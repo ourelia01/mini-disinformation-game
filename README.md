@@ -70,5 +70,4 @@ Open http://localhost:3000
 
 ## Notes
 - Only two articles exist (one is the Moldova briefing) and each has an A and B variant.
-- Bots/LLM ranking were removed to keep the build lean; Stage 2 comments now reflect only human input.
 - Light/dark mode is available via the floating toggle in the lower-right corner.

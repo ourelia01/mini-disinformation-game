@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getParticipantSession } from '@/lib/auth';
 import { formatPhaseMessage } from '@/lib/session-events';
 
 export const runtime = 'nodejs';
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const session = await getParticipantSession();
   if (!session) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

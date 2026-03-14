@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminAuthed } from '@/lib/auth';
 import { votingQuestionSchema } from '@/lib/validation';
 import { getSessionVotingTallies } from '@/lib/voting';
 import { emitSessionUpdate, touchSessionLastUpdated, type SessionUpdateReason } from '@/lib/session-events';
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   if (!(await isAdminAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   return NextResponse.json(payload);
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (!(await isAdminAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

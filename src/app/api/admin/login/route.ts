@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { adminLoginSchema } from '@/lib/validation';
 import { setAdminSession, verifyAdminPasscode } from '@/lib/auth';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = adminLoginSchema.safeParse(body);
   if (!parsed.success) {

@@ -1,9 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { isAdminAuthed } from '@/lib/auth';
 import { getLiveCommentActivity } from '@/lib/admin-sessions';
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   if (!(await isAdminAuthed())) {

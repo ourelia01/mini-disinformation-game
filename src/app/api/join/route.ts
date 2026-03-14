@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { joinSchema } from '@/lib/validation';
 import { setParticipantSession } from '@/lib/auth';
 import { ensureAssignmentsForParticipant } from '@/lib/assignments';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = joinSchema.safeParse(body);
   if (!parsed.success) {

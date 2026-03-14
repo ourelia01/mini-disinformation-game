@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminAuthed } from '@/lib/auth';
 import { articleSchema } from '@/lib/validation';
@@ -14,7 +14,7 @@ export async function GET() {
   return NextResponse.json({ articles });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (!(await isAdminAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

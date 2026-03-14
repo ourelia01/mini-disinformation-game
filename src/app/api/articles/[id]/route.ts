@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getParticipantSession } from '@/lib/auth';
 import { ensureAssignmentsForParticipant } from '@/lib/assignments';
@@ -6,7 +6,7 @@ import { formatComments } from '@/lib/comments';
 import { isPhaseAlignedWithStage } from '@/lib/session-phase';
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await getParticipantSession();

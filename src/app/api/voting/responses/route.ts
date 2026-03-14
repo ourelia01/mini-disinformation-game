@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { getParticipantSession } from '@/lib/auth';
@@ -6,7 +6,7 @@ import { votingResponseSchema } from '@/lib/validation';
 import { formatVoteValueForStorage, serializeVotingQuestion } from '@/lib/voting';
 import { emitSessionUpdate, touchSessionLastUpdated, type SessionUpdateReason } from '@/lib/session-events';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const session = await getParticipantSession();
   if (!session) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

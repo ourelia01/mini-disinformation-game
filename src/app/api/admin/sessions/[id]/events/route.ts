@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminAuthed } from '@/lib/auth';
 import { SessionUpdatePayload, subscribeToSessionUpdates } from '@/lib/session-events';
@@ -6,7 +6,7 @@ import { SessionUpdatePayload, subscribeToSessionUpdates } from '@/lib/session-e
 export const runtime = 'nodejs';
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   if (!(await isAdminAuthed())) {

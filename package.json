@@ -6,7 +6,7 @@
     "dev": "next dev -H 127.0.0.1",
     "dev:test": "cross-env NODE_ENV=test next dev -H 127.0.0.1 -p 3100",
     "start:test": "npm run build && cross-env NODE_ENV=test next start -H 127.0.0.1 -p 3100",
-    "build": "next build",
+    "build": "npm run prisma:generate && next build",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "test": "vitest run",

@@ -104,6 +104,3 @@ The suite covers:
 
 Limitations: the Playwright scenarios reset and reseed the database between tests but still run sequentially, so they do not simulate true multi-user concurrency or production observability integrations—however, this constraint is very unlikely to surface under a typical 10-user web deployment because the flows are deterministic and DB state is reset before each suite run.
 
-## Future work
-- Content presets: CLI-selectable seed presets (demo, prod) plus docs explaining how admins can swap content quickly.
-- Article styling: richer markdown presentation with consistent headings, callouts, and typography on article/results pages.

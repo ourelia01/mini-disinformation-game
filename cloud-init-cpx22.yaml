@@ -74,7 +74,18 @@ write_files:
       REPO_URL="https://github.com/NiksterAT/mini-disinformation-game.git"
 
       if [ ! -d "$APP_DIR" ]; then
+        mkdir -p "$APP_DIR"
+        chown app:app "$APP_DIR"
         sudo -u app git clone "$REPO_URL" "$APP_DIR"
+      fi
+
+      if [ ! -d "$APP_DIR/.git" ]; then
+        echo "[deploy] $APP_DIR exists but is not a git repository" >&2
+        exit 1
+      fi
+
+      if [ ! -f "$APP_DIR/.env" ]; then
+        echo "[deploy] warning: .env missing at $APP_DIR/.env; Prisma/Next may fail" >&2
       fi
 
       cd "$APP_DIR"

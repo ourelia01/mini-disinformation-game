@@ -8,19 +8,17 @@ packages:
   - ufw
   - nginx
   - postgresql-client
-timezone: Etc/UTC
+timezone: Europe/Vienna
 users:
   - default
   - name: app
     gecos: Mini Disinfo App
     groups: [sudo]
     shell: /bin/bash
-    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
     lock_passwd: true
-    ssh_authorized_keys:
-      - "ssh-ed25519 AAAA...replace-with-your-key"
 write_files:
-  - path: /etc/nginx/sites-available/mini-disinfo
+  - path: /etc/nginx/sites-available/mini-disinformation-game
     permissions: "0644"
     content: |
       map $http_upgrade $connection_upgrade {
@@ -30,7 +28,7 @@ write_files:
 
       server {
         listen 80;
-        server_name _;
+        server_name _ interpreterapp.io app.interpreterapp.io;
 
         # Replace with real TLS certs or terminate TLS in Cloudflare
         # For bare HTTP→HTTPS redirects, add a 301 here when certificates are ready
@@ -72,8 +70,8 @@ write_files:
     content: |
       #!/bin/bash
       set -euo pipefail
-      APP_DIR=/srv/mini-disinfo
-      REPO_URL="git@github.com:example/mini-disinformation-simulation-2stage.git"
+      APP_DIR=/srv/mini-disinformation-game
+      REPO_URL="https://github.com/NiksterAT/mini-disinformation-game.git"
 
       if [ ! -d "$APP_DIR" ]; then
         sudo -u app git clone "$REPO_URL" "$APP_DIR"
@@ -84,7 +82,7 @@ write_files:
       sudo -u app npm ci
       sudo -u app npx prisma migrate deploy
       sudo -u app npm run build
-      sudo -u app pm2 restart mini-disinfo || sudo -u app pm2 start npm --name mini-disinfo -- start
+      sudo -u app pm2 restart mini-disinformation-game || sudo -u app pm2 start npm --name mini-disinformation-game -- start
       sudo -u app pm2 save
 
       echo "Deployment complete"
@@ -93,13 +91,13 @@ runcmd:
   - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
   - apt-get install -y nodejs
   - npm install -g pm2
-  - mkdir -p /srv/mini-disinfo
-  - chown -R app:app /srv/mini-disinfo
-  - ln -sf /etc/nginx/sites-available/mini-disinfo /etc/nginx/sites-enabled/mini-disinfo
+  - mkdir -p /srv/mini-disinformation-game
+  - chown -R app:app /srv/mini-disinformation-game
+  - ln -sf /etc/nginx/sites-available/mini-disinformation-game /etc/nginx/sites-enabled/mini-disinformation-game
   - rm -f /etc/nginx/sites-enabled/default
   - systemctl reload nginx
   - pm2 startup systemd -u app --hp /home/app
   - ufw allow OpenSSH
   - ufw allow 'Nginx Full'
   - ufw --force enable
-  - echo "Remember to place prod .env inside /srv/mini-disinfo/.env"
+  - echo "Remember to place prod .env inside /srv/mini-disinformation-game/.env"

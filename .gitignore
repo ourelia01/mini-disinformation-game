@@ -26,6 +26,7 @@
 logs/
 nul
 NEXT_STEPS.md
+cloud-init-cpx22.yaml
 
 # debug
 npm-debug.log*
